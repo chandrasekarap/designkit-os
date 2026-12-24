@@ -58,7 +58,9 @@ const styles=`
 .dk-root .dk-alert { max-width:30rem; border-inline-start:4px solid var(--semantic-warning); }
 .dk-root .dk-alert strong { color:var(--semantic-warning); }
 .dk-root .dk-alert p { margin:var(--spacing-1) 0 0; }
-.dk-root .dk-section + .dk-section { margin-top:var(--spacing-6); }
+.dk-root[data-components="all"] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:var(--spacing-6); align-items:start; }
+.dk-root .dk-section { min-width:0; }
+.dk-root:not([data-components="all"]) .dk-section + .dk-section { margin-top:var(--spacing-6); }
 `;
 export function componentCSS(project) {
   return advancedCSS(project).replace(/^:root \{/m,'.dk-root {').replace(/^\[data-theme="dark"\] \{/m,'.dk-root[data-theme="dark"] {')+styles;
@@ -66,10 +68,10 @@ export function componentCSS(project) {
 export function componentMarkup(project,kind='all') {
   if(kind!=='all'&&!Object.hasOwn(samples,kind))throw Error('Unknown component.');
   const keys=kind==='all'?Object.keys(samples):[kind];
-  return '<div class="dk-root" data-theme="'+normalizeProject(project).mode+'">\n'+keys.map(k=>'  <div class="dk-section">'+samples[k]+'</div>').join('\n')+'\n</div>';
+  return '<div class="dk-root" data-theme="'+normalizeProject(project).mode+'" data-components="'+kind+'">\n'+keys.map(k=>'  <div class="dk-section">'+samples[k]+'</div>').join('\n')+'\n</div>';
 }
 export function componentHTML(project,kind='all') {
-  return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>DesignKit components</title>\n<style>\n'+componentCSS(project)+'</style>\n</head>\n<body>\n'+componentMarkup(project,kind)+'\n</body>\n</html>\n';
+  return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>DesignKit components</title>\n<style>\nbody { margin:0; }\n'+componentCSS(project)+'</style>\n</head>\n<body>\n'+componentMarkup(project,kind)+'\n</body>\n</html>\n';
 }
 export function componentReact(kind='all') {
   if(kind!=='all'&&!Object.hasOwn(react,kind))throw Error('Unknown component.');

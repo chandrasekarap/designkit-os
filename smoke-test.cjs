@@ -30,6 +30,7 @@ try{
   assert.match(await page.locator('#component-code').innerText(),/export function Button/);
   const [cssDl]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download CSS'}).click()]);assert.equal(cssDl.suggestedFilename(),'designkit-components.css');
   await page.locator('[data-key=codeComponent]').selectOption('all');
+  await page.waitForFunction(()=>document.getElementById('toast').textContent==='');
   await page.screenshot({path:'test-results/component-code.png',fullPage:true});
   await nav('Token export');await page.locator('[data-key=exportFormat]').selectOption('project');const [dl]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download',exact:true}).click()]);assert.ok(dl.suggestedFilename().endsWith('-project.json'));
   await page.reload();assert.equal(await page.locator('#project-list option:checked').innerText(),'Studio design system');assert.ok((await page.locator('#generated-code').innerText()).includes('--color-brand-500: #00866C;'));

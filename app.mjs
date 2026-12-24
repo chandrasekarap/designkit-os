@@ -82,7 +82,7 @@ function codePage(p){
   const tip=codeFormat==='react'?'Save the CSS as designkit-components.css next to the JSX module. Render the components inside a .dk-root container with data-theme set to light or dark.':'The HTML includes all required CSS. Open it in a browser or extract its markup and styles.';
   return head('Component code','Turn your current tokens into reusable, framework-friendly starter components.',modeSwitch(p))+'<div class="grid">'+
     card('Export settings','Select your component and target format.',controls+'<p class="notice">'+tip+'</p>','','full')+
-    card('Live preview','Uses current project colors, type, spacing and theme.','<iframe title="Exported component preview" class="code-preview" sandbox="" srcdoc="'+esc(componentHTML(p,codeComponent))+'"></iframe>','','full')+
+    card('Live preview','Uses current project colors, type, spacing and theme.','<iframe title="Exported component preview" class="code-preview" data-component="'+codeComponent+'" sandbox="" srcdoc="'+esc(componentHTML(p,codeComponent))+'"></iframe>','','full')+
     card('Generated code',codeFormat==='react'?'JSX module · CSS download required':'Self-contained HTML document','<pre id="component-code" class="codeblock" tabindex="0" aria-label="Generated component code">'+esc(codeOutput(p))+'</pre><p class="notice">These are starter specimens. Connect actions to application logic and review accessibility, interactive states and form validation before production use.</p>','','full')+'</div>';
 }
 const views={overview,colors,type:typePage,layout:layoutPage,components,accessibility,export:exportPage,code:codePage};
