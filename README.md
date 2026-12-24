@@ -64,3 +64,15 @@ Created as an independent project by Chandra Sekar. No employer or client design
 ## License
 
 [MIT](LICENSE).
+
+### Browser smoke tests
+
+The optional development-only Playwright suite exercises navigation, project persistence, color and semantic editing, component previews, grid settings, exports, imports, and page-level overflow across seven mobile-sized screens.
+
+```sh
+npm install --no-package-lock
+npx playwright install chromium
+npm run test:browser
+```
+
+The static application itself has no runtime dependencies.
