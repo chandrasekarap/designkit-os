@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--figma-color-bg,#fff);color:var(--figma-color-text,#222);font:12px/1.5 Inter,Arial,sans-serif}h1{font-size:17px;margin:0 0 8px}p{margin:0 0 12px;color:var(--figma-color-text-secondary,#555)}label{display:block;font-weight:600;margin:12px 0 6px}textarea{width:100%;height:190px;resize:vertical;max-height:250px;min-height:100px;border:1px solid var(--figma-color-border,#ddd);border-radius:6px;background:var(--figma-color-bg,#fff);color:inherit;font:11px/1.5 monospace;padding:10px}button{border:0;border-radius:6px;background:var(--figma-color-bg-brand,#635bff);color:var(--figma-color-text-onbrand,#fff);font:600 12px Inter,Arial,sans-serif;padding:11px;width:100%;margin-top:14px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:var(--figma-color-text-brand,#635bff)}#status{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding:9px;background:var(--figma-color-bg-secondary,#f3f3f5);border-radius:6px}#status:empty{display:none}#status[data-error="true"]{color:var(--figma-color-text-danger,#b91c1c)}input{vertical-align:middle}small{color:var(--figma-color-text-secondary,#555)}
+</style></head>
+<body><h1>DesignKit OS</h1><p>Import your design system as editable Figma variables and text styles.</p>
+<p>From <a href="https://chandrasekarap.github.io/designkit-os/#export" target="_blank" rel="noopener">Token export</a>, select Figma JSON and copy the preview.</p>
+<label for="tokens">Figma JSON</label><textarea id="tokens" spellcheck="false" placeholder="Paste exported JSON…"></textarea>
+<label><input id="typography" type="checkbox" checked> Create typography text styles when fonts are available</label>
+<small>Creates separate primitive, light, dark and numeric collections. Repeat imports create new collections; existing variables are not changed.</small>
+<button id="import" type="button">Import tokens</button><div id="status" role="status" aria-live="polite"></div>
+<script>
+const btn=document.getElementById('import'),status=document.getElementById('status');
+btn.onclick=()=>{const text=document.getElementById('tokens').value;if(!text.trim()){status.textContent='Paste your Figma JSON first.';status.dataset.error='true';return;}btn.disabled=true;status.dataset.error='false';status.textContent='Importing…';parent.postMessage({pluginMessage:{type:'import',text,typography:document.getElementById('typography').checked}},'*');};
+window.addEventListener('message',e=>{const m=e.data?.pluginMessage;if(m?.type!=='result')return;btn.disabled=false;status.textContent=m.message;status.dataset.error=String(!m.ok);});
+</script></body></html>

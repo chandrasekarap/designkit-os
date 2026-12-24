@@ -1,11 +1,11 @@
 {
   "name": "designkit-os",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "A local-first design system studio",
   "scripts": {
-    "test": "node --test core.test.mjs",
+    "test": "node --test core.test.mjs exports.test.mjs",
     "test:browser": "node smoke-test.cjs"
   },
   "engines": {

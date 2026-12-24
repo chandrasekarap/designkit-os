@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Added Component code with a sandboxed preview, HTML and React JSX export, and scoped CSS for five token-driven component types.
+- Added Figma JSON export plus an open-source development plugin to create local color and numeric variables and optional typography styles.
+- Added importer validation, distinct repeat-import collections, and rollback of importer-created items on failure.
+- Extended automated tests to cover export behavior and mocked Figma import.
+- Preserved version 2 project backups and existing browser-local projects.
+
 ## 2.0.0
 
 - Rebuilt the application as a responsive design-system studio with seven workspaces.

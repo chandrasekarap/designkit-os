@@ -19,7 +19,19 @@ try{
   await nav('Layout & spacing');await page.getByRole('button',{name:'Mobile',exact:true}).click();assert.equal(await page.locator('.grid-column').count(),4);await page.locator('[data-key="grid.mobile.columns"]').fill('6');await page.locator('[data-key="grid.mobile.columns"]').press('Tab');assert.equal(await page.locator('.grid-column').count(),6);
   await nav('Accessibility');await page.getByRole('textbox',{name:'Foreground hex',exact:true}).fill('#777777');await page.getByRole('textbox',{name:'Foreground hex',exact:true}).press('Tab');assert.equal(await page.locator('.ratio-value').innerText(),'4.48:1');await page.getByRole('checkbox',{name:/System status/}).check();assert.ok(await page.locator('[data-check="0"]').isChecked());
   await nav('Token export');assert.ok((await page.locator('#generated-code').innerText()).includes('--color-brand-500: #00866C;'));await page.locator('[data-key=exportFormat]').selectOption('interchange');assert.ok(JSON.parse(await page.locator('#generated-code').innerText()).color.brand[500].$value);
-  await page.locator('[data-key=exportFormat]').selectOption('project');const [dl]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download',exact:true}).click()]);assert.ok(dl.suggestedFilename().endsWith('-project.json'));
+  await page.locator('[data-key=exportFormat]').selectOption('figma');const figmaData=JSON.parse(await page.locator('#generated-code').innerText());assert.equal(figmaData.format,'designkit-os-figma');assert.equal(figmaData.semantic.dark.primary,'#AABBCC');
+  const [figmaDl]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export Figma JSON'}).click()]);assert.ok(figmaDl.suggestedFilename().endsWith('-figma.json'));
+  await nav('Component code');await page.getByRole('heading',{name:'Component code',exact:true}).waitFor();
+  await page.locator('[data-key=codeComponent]').selectOption('button');
+  assert.equal(await page.frameLocator('.code-preview').getByRole('button',{name:'Primary action'}).evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(170, 187, 204)');
+  assert.match(await page.locator('#component-code').innerText(),/<!doctype html>/);
+  const [htmlDl]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download code'}).click()]);assert.ok(htmlDl.suggestedFilename().endsWith('.html'));
+  await page.locator('[data-key=codeFormat]').selectOption('react');
+  assert.match(await page.locator('#component-code').innerText(),/export function Button/);
+  const [cssDl]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download CSS'}).click()]);assert.equal(cssDl.suggestedFilename(),'designkit-components.css');
+  await page.locator('[data-key=codeComponent]').selectOption('all');
+  await page.screenshot({path:'test-results/component-code.png',fullPage:true});
+  await nav('Token export');await page.locator('[data-key=exportFormat]').selectOption('project');const [dl]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download',exact:true}).click()]);assert.ok(dl.suggestedFilename().endsWith('-project.json'));
   await page.reload();assert.equal(await page.locator('#project-list option:checked').innerText(),'Studio design system');assert.ok((await page.locator('#generated-code').innerText()).includes('--color-brand-500: #00866C;'));
   await page.getByRole('button',{name:'New project',exact:true}).first().click();await page.getByLabel('Project name').fill('Atlas');await page.getByRole('button',{name:'Save project'}).click();await page.getByRole('heading',{name:'Atlas',exact:true}).waitFor();assert.equal(await page.locator('#project-list option').count(),2);
   await page.locator('#project-list').selectOption({label:'Studio design system'});await page.getByRole('heading',{name:'Studio design system',exact:true}).waitFor();
@@ -28,8 +40,8 @@ try{
   await page.getByRole('button',{name:'Toggle interface theme'}).click();assert.equal(await page.locator('html').getAttribute('data-ui-theme'),'dark');
   await page.getByRole('button',{name:'Toggle interface theme'}).click();
   // verify no page-level horizontal overflow at phone widths, each primary screen
-  await page.setViewportSize({width:390,height:844});for(const [name,heading] of [['Overview','Imported test'],['Color system','Color system'],['Typography','Typography'],['Layout & spacing','Layout & spacing'],['Component studio','Component studio'],['Accessibility','Accessibility'],['Token export','Token export']]){await nav(name);await page.getByRole('heading',{name:heading,exact:true}).waitFor();const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));assert.ok(dims.scroll<=dims.viewport+1,name+': '+JSON.stringify(dims));}
+  await page.setViewportSize({width:390,height:844});for(const [name,heading] of [['Overview','Imported test'],['Color system','Color system'],['Typography','Typography'],['Layout & spacing','Layout & spacing'],['Component studio','Component studio'],['Accessibility','Accessibility'],['Token export','Token export'],['Component code','Component code']]){await nav(name);await page.getByRole('heading',{name:heading,exact:true}).waitFor();const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));assert.ok(dims.scroll<=dims.viewport+1,name+': '+JSON.stringify(dims));}
   await nav('Overview');await page.screenshot({path:'test-results/mobile.png',fullPage:true});
-  assert.deepEqual(errors,[]);console.log('PASS: 55 swatches, custom modes, components, typography, grids, accessibility, export/download, local persistence, projects/import, dark mode, all 7 mobile screens, no JS errors.');
+  assert.deepEqual(errors,[]);console.log('PASS: 55 swatches, custom modes, components, typography, grids, accessibility, export/download, local persistence, projects/import, dark mode, Figma and component code export, all 8 mobile screens, no JS errors.');
 }finally{await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});

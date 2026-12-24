@@ -13,8 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test core.test.mjs
-      - run: node --check app.mjs
+      - run: npm test
+      - run: node --check app.mjs && node --check exports.mjs && node --check figma-plugin/code.js
   browser:
     runs-on: ubuntu-latest
     steps:
