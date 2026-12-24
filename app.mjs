@@ -1,0 +1,29 @@
+import {hex,contrast,palette,typeScale,spacingScale,tokenSet,cssTokens} from "./core.mjs";
+const $=id=>document.getElementById(id);
+const state={brand:"#635BFF",fg:"#1B2030",bg:"#FFFFFF",base:16,ratio:1.25,unit:4};
+let noticeTimer;
+function notice(message){$("status").textContent=message;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("status").textContent="",3200);}
+function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+async function copy(text){try{await navigator.clipboard.writeText(text);notice("Copied to clipboard");}catch{notice("Clipboard unavailable. Select the value and copy it manually.");}}
+function bindColor(picker,field,key,render){const p=$(picker),f=$(field);p.addEventListener("input",()=>{state[key]=hex(p.value);f.value=state[key];f.removeAttribute("aria-invalid");render();});f.addEventListener("change",()=>{try{state[key]=hex(f.value);f.value=state[key];p.value=state[key];f.removeAttribute("aria-invalid");render();}catch{f.setAttribute("aria-invalid","true");notice("Enter a valid hexadecimal color.");}});}
+function renderPalette(){const wrap=$("swatches");wrap.replaceChildren();for(const [step,c] of Object.entries(palette(state.brand))){const btn=element("button","swatch");btn.type="button";btn.setAttribute("aria-label","Copy color "+step+" "+c);const chip=element("span","chip",step);chip.style.background=c;chip.style.color=contrast(c,"#FFFFFF")>=contrast(c,"#000000")?"#FFFFFF":"#000000";btn.append(chip,element("span","hex",c));btn.addEventListener("click",()=>copy(c));wrap.append(btn);}renderExport();}
+function renderContrast(){const value=contrast(state.fg,state.bg);const r=$("ratio");r.replaceChildren(element("span","ratio",value.toFixed(2)+":1"));for(const [label,threshold] of [["AA normal text",4.5],["AA large text",3],["AAA normal text",7],["AAA large text",4.5]]){const row=element("div","result-line");row.append(element("span","",label),element("strong",value>=threshold?"pass":"fail",value>=threshold?"Pass":"Fail"));r.append(row);}const preview=$("preview");preview.style.color=state.fg;preview.style.background=state.bg;}
+function renderType(){const wrap=$("typeRows");wrap.replaceChildren();for(const [key,value] of Object.entries(typeScale(state.base,state.ratio))){const row=element("div","type-row");const sample=element("span","sample","The quick brown fox");sample.style.fontSize=value+"px";row.append(element("span","token-name",key),element("span","value",value+" px"),sample);wrap.append(row);}renderExport();}
+function renderSpacing(){const wrap=$("spaceRows");wrap.replaceChildren();for(const [key,value] of Object.entries(spacingScale(state.unit))){const row=element("div","space-row");const bar=element("div","bar");bar.style.width=value+"px";bar.setAttribute("aria-hidden","true");row.append(element("span","token-name",key),element("span","value",value+" px"),bar);wrap.append(row);}renderExport();}
+function output(){const set=tokenSet(state.brand,state.base,state.ratio,state.unit);return $("format").value==="css"?cssTokens(set):JSON.stringify(set,null,2)+"\n";}
+function renderExport(){$("code").textContent=output();}
+function bindNumber(id,key,render,min,max){const el=$(id);el.addEventListener("change",()=>{const value=el.valueAsNumber;if(!Number.isFinite(value)||value<min||value>max){el.value=state[key];notice("Choose a value from "+min+" to "+max+".");return;}state[key]=value;render();});}
+const reviews=[["System status","Does the interface clearly show what is happening?"],["Real-world language","Are labels familiar to the intended users?"],["User control","Can people undo, cancel or exit actions?"],["Consistency","Do labels, patterns and components behave consistently?"],["Error prevention","Are avoidable errors prevented before submission?"],["Recognition","Are options visible rather than dependent on memory?"],["Efficiency","Can experienced users complete common tasks easily?"],["Visual clarity","Is unnecessary content removed and hierarchy clear?"],["Error recovery","Do messages explain the problem and how to fix it?"],["Help and guidance","Is contextual help available when needed?"]];
+function renderChecklist(){const list=$("checklist");reviews.forEach(([name,question],i)=>{const label=element("label","check"),input=element("input"),desc=element("span");input.type="checkbox";input.id="review-"+i;input.addEventListener("change",countChecks);desc.append(element("strong","",name),element("small","",question));label.append(input,desc);list.append(label);});}
+function countChecks(){$("auditCount").textContent=document.querySelectorAll("#checklist input:checked").length+" / "+reviews.length;}
+bindColor("brandColor","brandHex","brand",renderPalette);
+bindColor("foreground","fgHex","fg",renderContrast);
+bindColor("background","bgHex","bg",renderContrast);
+bindNumber("baseSize","base",renderType,10,32);
+bindNumber("spacingUnit","unit",renderSpacing,2,16);
+$("typeRatio").addEventListener("change",e=>{state.ratio=Number(e.target.value);renderType();});
+$("format").addEventListener("change",renderExport);
+$("copy").addEventListener("click",()=>copy(output()));
+$("download").addEventListener("click",()=>{const format=$("format").value;const blob=new Blob([output()],{type:format==="css"?"text/css":"application/json"});const url=URL.createObjectURL(blob);const a=element("a");a.href=url;a.download="designkit-tokens."+format;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice("Token download requested");});
+$("clearChecklist").addEventListener("click",()=>{document.querySelectorAll("#checklist input").forEach(input=>input.checked=false);countChecks();});
+renderPalette();renderContrast();renderType();renderSpacing();renderChecklist();renderExport();
